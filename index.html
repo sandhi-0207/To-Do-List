@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-do List</title>
+    <style>
+        body{
+            margin: 0;
+            background-color: antiquewhite;
+        }
+        .main{
+            width: 60vw;
+            height: 80vh;
+            background-color: rgb(120, 29, 114);
+            position: relative;
+            left: 20vw;
+            top: 8vh;
+            text-align: center;
+            color: ghostwhite;
+            border-radius: 20px;
+            border: solid black;
+        }
+        input{
+            width: 300px;
+            height: 30px;
+            font-size: large;
+            border-radius: 10px;
+            border: 2px solid black;
+        }
+        button{
+            width: 150px;
+            height: 30px;
+            background-color: antiquewhite;
+            font-size: large;
+            text-align: center;
+            border-radius: 10px;
+            border: 2px solid black;
+        }
+        ::placeholder{
+            font-size: larger;
+            color: darkslategray;
+            padding-left: 10px;
+        }
+        .removebutton{
+            background-color: lightpink;
+            width: 90px;
+            position: absolute;
+            right: 2vw;
+        }
+        .sub{
+            width: 20vw;
+            height: 5vh;
+            left: 20vw;
+            position: relative;
+            background-color: aliceblue;
+            color: black;
+            font-size: larger;
+            border: 2px solid black;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .sub span{
+            position: absolute;
+            left: 2vw;
+            text-align: center;
+        }
+        #todolist{
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="main">
+        <h1>To-Do List</h1>
+        <input type="text" id="get_task" placeholder="Enter your task here">
+        <button id="addButton">Add Task</button>
+        <div id="todolist">
+
+        </div>
+    </div>
+    <script>
+
+    // Get tasks from LocalStorage
+    function getTasks() {
+        return JSON.parse(localStorage.getItem("tasks")) || [];
+    }
+
+    // Save tasks in LocalStorage
+    function saveTasks(tasks) {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    // Display tasks
+    function displayTasks() {
+
+        let tasks = getTasks();
+
+        let todolist = document.getElementById("todolist");
+
+        todolist.innerHTML = "";
+
+        tasks.forEach(function(task) {
+
+            let taskstore = document.createElement("div");
+            taskstore.className = "sub";
+
+            let tasktext = document.createElement("span");
+            tasktext.innerText = task.text;
+
+            let removebutton = document.createElement("button");
+            removebutton.innerText = "Remove";
+            removebutton.className = "removebutton";
+
+            removebutton.addEventListener("click", function() {
+
+                let updatedTasks = getTasks().filter(function(t) {
+                    return t.id !== task.id;
+                });
+
+                saveTasks(updatedTasks);
+                displayTasks();
+
+            });
+
+            taskstore.appendChild(tasktext);
+            taskstore.appendChild(removebutton);
+
+            todolist.appendChild(taskstore);
+
+        });
+    }
+
+    // Add new task
+    function addToDo() {
+
+        let taskvalue = document.getElementById("get_task").value.trim();
+
+        if (taskvalue === "") {
+            return;
+        }
+
+        let tasks = getTasks();
+
+        tasks.push({
+            id: Date.now() + Math.random(),
+            text: taskvalue
+        });
+
+        saveTasks(tasks);
+
+        displayTasks();
+
+        document.getElementById("get_task").value = "";
+
+    }
+
+    // Add button click event
+    document.getElementById("addButton").addEventListener("click", addToDo);
+
+    // Enter key event
+    document.getElementById("get_task").addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+            addToDo();
+        }
+
+    });
+
+    // Display saved tasks when page loads
+    displayTasks();
+
+</script>
+
+    
+</body>
+</html>
